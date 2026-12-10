@@ -1,0 +1,27 @@
+Dec 10 02:00:00 server sshd[1201]: Accepted password for admin from 192.168.1.10 port 51122 ssh2
+Dec 10 02:00:07 server sshd[1201]: Accepted password for admin from 192.168.1.10 port 51122 ssh2
+Dec 10 02:00:14 server sshd[1201]: Accepted password for admin from 192.168.1.10 port 51122 ssh2
+Dec 10 02:00:21 server sshd[1302]: Failed password for root from 203.0.113.45 port 40000 ssh2
+Dec 10 02:00:24 server sshd[1302]: Failed password for root from 203.0.113.45 port 40001 ssh2
+Dec 10 02:00:27 server sshd[1302]: Failed password for root from 203.0.113.45 port 40002 ssh2
+Dec 10 02:00:30 server sshd[1302]: Failed password for root from 203.0.113.45 port 40003 ssh2
+Dec 10 02:00:33 server sshd[1302]: Failed password for root from 203.0.113.45 port 40004 ssh2
+Dec 10 02:00:36 server sshd[1302]: Failed password for root from 203.0.113.45 port 40005 ssh2
+Dec 10 02:00:39 server sshd[1302]: Failed password for root from 203.0.113.45 port 40006 ssh2
+Dec 10 02:00:42 server sshd[1302]: Failed password for root from 203.0.113.45 port 40007 ssh2
+Dec 10 02:00:45 server sshd[1302]: Failed password for root from 203.0.113.45 port 40008 ssh2
+Dec 10 02:00:48 server sshd[1302]: Failed password for root from 203.0.113.45 port 40009 ssh2
+Dec 10 02:00:51 server sshd[1302]: Failed password for root from 203.0.113.45 port 40010 ssh2
+Dec 10 02:00:54 server sshd[1302]: Failed password for root from 203.0.113.45 port 40011 ssh2
+Dec 10 02:00:57 server sshd[1302]: Accepted password for root from 203.0.113.45 port 40020 ssh2
+Dec 10 02:01:02 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50000 ssh2
+Dec 10 02:01:06 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50001 ssh2
+Dec 10 02:01:10 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50002 ssh2
+Dec 10 02:01:14 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50003 ssh2
+Dec 10 02:01:18 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50004 ssh2
+Dec 10 02:01:22 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50005 ssh2
+Dec 10 02:01:26 server sshd[1410]: Failed password for invalid user test from 198.51.100.23 port 50006 ssh2
+Dec 10 02:01:30 server sshd[1500]: Failed password for jd from 192.168.1.15 port 52000 ssh2
+Dec 10 02:01:39 server sshd[1500]: Failed password for jd from 192.168.1.15 port 52000 ssh2
+Dec 10 02:01:48 server sshd[1501]: Accepted password for jd from 192.168.1.15 port 52001 ssh2
+Dec 10 02:01:57 server sudo: root : COMMAND=/bin/rm -rf /var/log/old  # delete logs

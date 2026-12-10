@@ -1,0 +1,7 @@
+[01:12] user_x: did you get the list?
+[01:13] user_y: yes, 300 credit card numbers with cvv
+[01:14] user_x: send payment to my bitcoin wallet, same as before
+[01:15] user_y: ok. the phishing page is live, it copies the bank login
+[01:16] user_x: good. use the keylogger on the second machine too
+[01:18] user_y: remember to delete logs after
+[01:19] user_x: see you on the dark web forum

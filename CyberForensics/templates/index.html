@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!--
+  index.html - the web page for the Cybercrime Digital Forensics Toolkit.
+  Flask fills in the double-curly-brace and curly-percent parts
+  (this is called Jinja templating).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Forensics Toolkit</title>
+<style>
+  /* ---------- Colours & basic layout ---------- */
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #2f81f7;
+    --green: #3fb950; --red: #f85149; --amber: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Roboto, Arial, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 24px 16px; border-bottom: 1px solid var(--border); text-align: center; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  section { background: var(--panel); border: 1px solid var(--border);
+            border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+  h2 { margin-top: 0; font-size: 1.15rem; }
+  label { display: block; font-size: .9rem; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=number], input[type=file] {
+    width: 100%; padding: 9px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  button, .btn { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 6px;
+                 background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+                 text-decoration: none; display: inline-block; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border);
+           vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--muted); font-weight: 600; width: 140px; }
+  .mono { font-family: Consolas, monospace; }
+  .warn { background: rgba(248,81,73,.12); border-left: 4px solid var(--red);
+          padding: 8px 12px; margin: 10px 0; border-radius: 4px; }
+  .ok   { background: rgba(63,185,80,.12); border-left: 4px solid var(--green);
+          padding: 8px 12px; margin: 10px 0; border-radius: 4px; }
+  .flash { background: rgba(210,153,34,.15); border-left: 4px solid var(--amber);
+           padding: 8px 12px; margin-bottom: 14px; border-radius: 4px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: .78rem;
+         background: var(--border); margin: 2px; }
+  .crit { color: var(--red); font-weight: 700; }
+  .high { color: var(--amber); font-weight: 700; }
+  .overflow { overflow-x: auto; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔍 Cybercrime Digital Forensics Toolkit</h1>
+  <p>Hash • Metadata • File-signature check • Keyword search • Log analysis • Chain of custody</p>
+</header>
+
+<main>
+
+  <!-- ---------- Messages from the server (errors / tips) ---------- -->
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <!-- ---------- 1. Evidence upload form ---------- -->
+  <section>
+    <h2>1. Analyse Evidence</h2>
+    <form method="POST" action="/" enctype="multipart/form-data">
+      <div class="row">
+        <div><label>Case ID</label><input type="text" name="case_id" placeholder="CASE-001"></div>
+        <div><label>Investigator name</label><input type="text" name="investigator" placeholder="Your name"></div>
+        <div><label>Brute-force threshold (failed logins)</label>
+             <input type="number" name="threshold" value="5" min="1"></div>
+      </div>
+      <label>Evidence file(s) — logs, text, images, documents</label>
+      <input type="file" name="evidence" multiple required>
+      <label>Extra keywords to search (comma separated, optional)</label>
+      <input type="text" name="keywords" placeholder="e.g. upi, aadhaar, lottery">
+      <p style="font-size:.8rem;color:var(--muted)">Default keywords:
+        {% for k in keywords %}<span class="tag">{{ k }}</span>{% endfor %}</p>
+      <button type="submit">Analyse</button>
+    </form>
+  </section>
+
+  <!-- ---------- 2. Results (shown only after analysis) ---------- -->
+  {% if results %}
+  <section>
+    <h2>2. Analysis Results</h2>
+    {% if report_name %}
+      <div class="ok">Report generated: <b>{{ report_name }}</b>
+        <a class="btn" style="margin:0 0 0 10px;padding:4px 12px" href="/report">Download report</a></div>
+    {% endif %}
+
+    {% for r in results %}
+      <h3>📄 {{ r.metadata.file_name }}</h3>
+      {% if r.metadata.warning %}<div class="warn">⚠ {{ r.metadata.warning }}</div>{% endif %}
+      <div class="overflow"><table>
+        <tr><th>Size</th><td>{{ r.metadata.size }}</td></tr>
+        <tr><th>Real type</th><td>{{ r.metadata.real_type }} (extension {{ r.metadata.extension }})</td></tr>
+        <tr><th>Modified</th><td>{{ r.metadata.modified }}</td></tr>
+        <tr><th>Accessed</th><td>{{ r.metadata.accessed }}</td></tr>
+        <tr><th>MD5</th><td class="mono">{{ r.hashes.md5 }}</td></tr>
+        <tr><th>SHA-1</th><td class="mono">{{ r.hashes.sha1 }}</td></tr>
+        <tr><th>SHA-256</th><td class="mono">{{ r.hashes.sha256 }}</td></tr>
+      </table></div>
+
+      <h4>Suspicious keywords ({{ r.keywords|length }})</h4>
+      {% if r.keywords %}
+      <div class="overflow"><table>
+        <tr><th>Line</th><th>Keyword</th><th style="width:auto">Text</th></tr>
+        {% for k in r.keywords[:25] %}
+        <tr><td>{{ k.line_no }}</td><td><span class="tag">{{ k.keyword }}</span></td><td>{{ k.text }}</td></tr>
+        {% endfor %}
+      </table></div>
+      {% else %}<p style="color:var(--muted)">None found.</p>{% endif %}
+
+      {% if r.log and (r.log.total_failed or r.log.total_success) %}
+      <h4>Log analysis</h4>
+      <p>{{ r.log.total_lines }} lines • <b>{{ r.log.total_failed }}</b> failed logins •
+         <b>{{ r.log.total_success }}</b> successful logins (threshold {{ r.log.threshold }})</p>
+      {% if r.log.suspicious_ips %}
+      <div class="overflow"><table>
+        <tr><th>IP address</th><th>Failed</th><th>Later success?</th><th style="width:auto">Risk</th></tr>
+        {% for s in r.log.suspicious_ips %}
+        <tr><td class="mono">{{ s.ip }}</td><td>{{ s.failed_attempts }}</td>
+            <td>{{ 'YES' if s.later_success else 'No' }}</td>
+            <td class="{{ 'crit' if s.later_success else 'high' }}">{{ s.risk }}</td></tr>
+        {% endfor %}
+      </table></div>
+      {% else %}<p class="ok">No IP crossed the brute-force threshold.</p>{% endif %}
+      {% endif %}
+      <hr style="border-color:var(--border)">
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <!-- ---------- 3. Integrity verification ---------- -->
+  <section>
+    <h2>3. Verify Evidence Integrity</h2>
+    <form method="POST" action="/verify" enctype="multipart/form-data">
+      <label>Evidence file</label><input type="file" name="verify_file" required>
+      <label>Original SHA-256 hash</label>
+      <input type="text" name="expected_hash" class="mono" placeholder="paste the hash recorded at collection" required>
+      <button type="submit">Verify</button>
+    </form>
+    {% if verify %}
+      {% if verify.intact %}
+        <div class="ok">✅ <b>INTEGRITY VERIFIED</b> — {{ verify.file }} has not been modified.</div>
+      {% else %}
+        <div class="warn">❌ <b>HASH MISMATCH</b> — {{ verify.file }} may have been tampered with.<br>
+          <span class="mono">Expected: {{ verify.expected }}<br>Current : {{ verify.current }}</span></div>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  <!-- ---------- 4. Chain of custody ---------- -->
+  <section>
+    <h2>4. Chain of Custody (latest 20)</h2>
+    {% if custody %}
+    <div class="overflow"><table>
+      <tr><th>Time</th><th>Case</th><th>Investigator</th><th>Action</th><th style="width:auto">File / SHA-256</th></tr>
+      {% for c in custody %}
+      <tr><td>{{ c.timestamp }}</td><td>{{ c.case_id }}</td><td>{{ c.investigator }}</td>
+          <td>{{ c.action }}</td><td>{{ c.file_name }}<br><span class="mono" style="color:var(--muted)">{{ c.sha256[:32] }}…</span></td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p style="color:var(--muted)">No records yet.</p>{% endif %}
+  </section>
+
+</main>
+<footer>Cybercrime Digital Forensics — academic project. For training use only.</footer>
+</body>
+</html>
